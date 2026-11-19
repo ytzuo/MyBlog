@@ -96,7 +96,13 @@
             .replace(/"/g, "&quot;")
             .replace(/'/g, "&#39;");
 
-    const getMermaidTheme = (): "default" => "default";
+    const getMermaidTheme = (): "default" | "dark" =>
+        document.documentElement.dataset.theme === "dark"
+            ? "dark"
+            : "default";
+
+    let activeMermaidTheme: "default" | "dark" | null = null;
+    let themeObserver: MutationObserver | null = null;
 
     const isMermaidCodeBlock = (
         pre: Element | null,
@@ -124,11 +130,13 @@
     };
 
     const initializeMermaid = (mermaid: Mermaid) => {
+        const theme = getMermaidTheme();
         mermaid.initialize({
             startOnLoad: false,
-            theme: getMermaidTheme(),
+            theme,
             securityLevel: "loose",
         });
+        activeMermaidTheme = theme;
     };
 
     const extractMermaidSource = (code: HTMLElement): string => {
@@ -294,6 +302,39 @@
 
             await renderMermaidChart(chart, index++, mermaid);
         }
+    };
+
+    const rerenderMermaidDiagramsForTheme = async () => {
+        const nextTheme = getMermaidTheme();
+        if (activeMermaidTheme === nextTheme) return;
+
+        const charts = Array.from(
+            document.querySelectorAll<HTMLElement>(
+                ".mermaid-chart[data-mermaid-source]",
+            ),
+        );
+        if (charts.length === 0) return;
+
+        const mermaid = await loadMermaid();
+        initializeMermaid(mermaid);
+
+        let index = 0;
+        for (const chart of charts) {
+            if (!chart.isConnected) continue;
+            await renderMermaidChart(chart, index++, mermaid);
+        }
+    };
+
+    const observeThemeChanges = () => {
+        if (themeObserver) return;
+        themeObserver = new MutationObserver(() => {
+            if (getMermaidTheme() === activeMermaidTheme) return;
+            void rerenderMermaidDiagramsForTheme();
+        });
+        themeObserver.observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ["data-theme"],
+        });
     };
 
     const syncMermaidZoomModalLocale = (modal: HTMLElement) => {
@@ -699,10 +740,14 @@
     };
 
     document.addEventListener("astro:page-load", () => {
+        observeThemeChanges();
         void initPostEnhancements();
     });
     document.addEventListener("astro:before-swap", () => {
         closeActiveMermaidZoom?.();
+        themeObserver?.disconnect();
+        themeObserver = null;
+        activeMermaidTheme = null;
         enhancementGeneration += 1;
         postEnhancementsRoot = null;
         postEnhancementsRun = null;

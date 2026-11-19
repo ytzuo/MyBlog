@@ -39,7 +39,7 @@ export default defineConfig({
                 }
 
                 const transpiled = ts.transpileModule(
-                    `${clientScript}\nexport { createMermaidZoomModal, openMermaidZoom, addMermaidZoomControls };`,
+                    `${clientScript}\nexport { createMermaidZoomModal, openMermaidZoom, addMermaidZoomControls, getMermaidTheme };`,
                     {
                         compilerOptions: {
                             module: ts.ModuleKind.ESNext,

@@ -5,4 +5,5 @@ declare module "virtual:mermaid-enhancements-test" {
         trigger: HTMLButtonElement,
     ): void;
     export function addMermaidZoomControls(): void;
+    export function getMermaidTheme(): "default" | "dark";
 }

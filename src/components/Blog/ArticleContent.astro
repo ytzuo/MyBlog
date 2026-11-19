@@ -690,17 +690,30 @@ const hasToc = tocHeadings.length > 0;
         line-height: 1.35;
     }
 
+    :global(.mermaid-chart),
+    :global(.mermaid-zoom-content) {
+        --mermaid-edge-color: #2c2419;
+    }
+
+    :global(html[data-theme="dark"] .mermaid-chart),
+    :global(html[data-theme="dark"] .mermaid-zoom-content) {
+        --mermaid-edge-color: #d8c6a3;
+    }
+
     :global(.mermaid-chart .edgePath .path),
-    :global(.mermaid-chart .flowchart-link) {
-        stroke: #000;
+    :global(.mermaid-chart .flowchart-link),
+    :global(.mermaid-zoom-content .edgePath .path),
+    :global(.mermaid-zoom-content .flowchart-link) {
+        stroke: var(--mermaid-edge-color);
         stroke-width: 3.6px;
         stroke-linecap: round;
         stroke-linejoin: round;
     }
 
-    :global(.mermaid-chart marker path) {
-        fill: #000;
-        stroke: #000;
+    :global(.mermaid-chart marker path),
+    :global(.mermaid-zoom-content marker path) {
+        fill: var(--mermaid-edge-color);
+        stroke: var(--mermaid-edge-color);
         stroke-width: 2.4px;
     }
 
@@ -790,6 +803,10 @@ const hasToc = tocHeadings.length > 0;
         background: #fffdf8;
         border-radius: 8px;
         box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
+    }
+
+    :global(html[data-theme="dark"] .mermaid-zoom-content svg) {
+        background: #1f1a15;
     }
 
     @media (max-width: 720px) {

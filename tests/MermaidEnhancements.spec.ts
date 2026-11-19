@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
     addMermaidZoomControls,
     createMermaidZoomModal,
+    getMermaidTheme,
 } from "virtual:mermaid-enhancements-test";
 
 const getRequiredElement = <ElementType extends Element>(
@@ -61,6 +62,7 @@ const openDialog = () => {
 
 beforeEach(() => {
     document.documentElement.lang = "en";
+    delete document.documentElement.dataset.theme;
     document.body.innerHTML = "";
     document.body.style.overflow = "";
 });
@@ -181,5 +183,13 @@ describe("Mermaid zoom dialog", () => {
                 .querySelector('[data-action="close"]')
                 ?.getAttribute("aria-label"),
         ).toBe("关闭");
+    });
+
+    it("resolves mermaid theme from document data-theme", () => {
+        expect(getMermaidTheme()).toBe("default");
+        document.documentElement.dataset.theme = "dark";
+        expect(getMermaidTheme()).toBe("dark");
+        document.documentElement.dataset.theme = "light";
+        expect(getMermaidTheme()).toBe("default");
     });
 });
