@@ -57,8 +57,14 @@ const { name, icon } = Astro.props;
 					card.style.setProperty('--pointer-y', `${glowY}%`);
 					card.style.transform =
 						`perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translate3d(${driftX}px, ${driftY}px, 0) scale(1.03)`;
-					card.style.boxShadow =
-						`${-driftX * 1.4}px ${18 + Math.abs(driftY)}px 30px rgba(84, 70, 39, 0.18),
+					const isDark =
+						document.documentElement.dataset.theme === 'dark';
+					card.style.boxShadow = isDark
+						? `${-driftX * 1.4}px ${18 + Math.abs(driftY)}px 30px rgba(0, 0, 0, 0.36),
+						${-driftX * 2.4}px ${28 + Math.abs(driftY)}px 52px rgba(0, 0, 0, 0.28),
+						inset 0 1px 0 rgba(255, 255, 255, 0.08),
+						0 0 0 1px var(--surface-border)`
+						: `${-driftX * 1.4}px ${18 + Math.abs(driftY)}px 30px rgba(84, 70, 39, 0.18),
 						${-driftX * 2.4}px ${28 + Math.abs(driftY)}px 52px rgba(84, 70, 39, 0.14),
 						inset 0 1px 0 rgba(255, 255, 255, 0.92)`;
 				};
@@ -154,8 +160,12 @@ const { name, icon } = Astro.props;
 		.name {
 			font-size: 1.2rem;
 			font-weight: 500;
-			color: var(--gray-dark);
+			color: rgb(var(--gray-dark));
 			transform: translateZ(24px);
 			text-shadow: 0 1px 0 rgba(255, 255, 255, 0.28);
+		}
+
+		:global(html[data-theme='dark']) .name {
+			text-shadow: none;
 		}
 	</style>
