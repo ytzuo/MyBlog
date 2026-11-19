@@ -1,10 +1,12 @@
 <script>
-    const isEnglishPage =
-        document.documentElement.lang.toLowerCase() === "en";
-    const uiText = {
-        copy: isEnglishPage ? "Copy" : "复制",
-        copied: isEnglishPage ? "Copied!" : "已复制！",
-        copyError: isEnglishPage ? "Error" : "复制失败",
+    const getUiText = () => {
+        const isEnglishPage =
+            document.documentElement.lang.toLowerCase() === "en";
+        return {
+            copy: isEnglishPage ? "Copy" : "复制",
+            copied: isEnglishPage ? "Copied!" : "已复制！",
+            copyError: isEnglishPage ? "Error" : "复制失败",
+        };
     };
 
     const isMermaidCodeBlock = (
@@ -88,6 +90,7 @@
 
     // 为代码块添加顶部 header（语言标签 + 复制按钮）
     const addCopyButtons = () => {
+        const uiText = getUiText();
         const preBlocks = document.querySelectorAll(".prose pre");
 
         preBlocks.forEach((pre) => {
@@ -95,9 +98,17 @@
             const code = pre.querySelector("code");
             if (!code || isMermaidCodeBlock(pre, code)) return;
 
-            // 避免重复添加
-            if (pre.parentElement?.classList.contains("code-container"))
+            // 避免重复添加，若已存在则同步当前语言文案
+            if (pre.parentElement?.classList.contains("code-container")) {
+                const existingBtn =
+                    pre.parentElement.querySelector<HTMLButtonElement>(
+                        ".copy-code-btn",
+                    );
+                if (existingBtn && !existingBtn.classList.contains("copied")) {
+                    existingBtn.textContent = uiText.copy;
+                }
                 return;
+            }
 
             // 创建 wrapper
             const wrapper = document.createElement("div");
@@ -121,23 +132,24 @@
 
             // 复制按钮（右侧）
             const button = document.createElement("button");
+            button.type = "button";
             button.className = "copy-code-btn";
             button.textContent = uiText.copy;
             button.addEventListener("click", async () => {
+                const currentText = getUiText();
                 try {
                     await navigator.clipboard.writeText(
                         code.textContent || "",
                     );
-                    const orig = button.textContent;
-                    button.textContent = uiText.copied;
+                    button.textContent = currentText.copied;
                     button.classList.add("copied");
                     setTimeout(() => {
-                        button.textContent = orig;
+                        button.textContent = getUiText().copy;
                         button.classList.remove("copied");
                     }, 2000);
                 } catch (err) {
                     console.error("Failed to copy:", err);
-                    button.textContent = uiText.copyError;
+                    button.textContent = currentText.copyError;
                 }
             });
             header.appendChild(button);

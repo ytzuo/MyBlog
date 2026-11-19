@@ -60,6 +60,7 @@ const openDialog = () => {
 };
 
 beforeEach(() => {
+    document.documentElement.lang = "en";
     document.body.innerHTML = "";
     document.body.style.overflow = "";
 });
@@ -154,5 +155,31 @@ describe("Mermaid zoom dialog", () => {
         expect(background.getAttribute("aria-hidden")).toBe("false");
         expect(document.body.style.overflow).toBe("clip");
         expect(document.activeElement).toBe(trigger);
+    });
+
+    it("updates zoom trigger and dialog labels when page language changes", () => {
+        const { trigger } = mountDiagram();
+        expect(trigger.getAttribute("aria-label")).toBe(
+            "Open enlarged diagram",
+        );
+
+        const dialog = createMermaidZoomModal();
+        expect(
+            getRequiredElement("#mermaid-zoom-title").textContent,
+        ).toBe("Enlarged Mermaid diagram");
+
+        document.documentElement.lang = "zh-CN";
+        addMermaidZoomControls();
+        createMermaidZoomModal();
+
+        expect(trigger.getAttribute("aria-label")).toBe("放大查看图表");
+        expect(
+            getRequiredElement("#mermaid-zoom-title").textContent,
+        ).toBe("放大的 Mermaid 图表");
+        expect(
+            dialog
+                .querySelector('[data-action="close"]')
+                ?.getAttribute("aria-label"),
+        ).toBe("关闭");
     });
 });
