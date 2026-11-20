@@ -27,7 +27,7 @@ const posts = await getVisiblePosts(locale);
 >
     <GhostSprites />
     <div class="blog-header">
-        <h2 class="blog-title">{isEnglish ? "All posts" : "所有博客"}</h2>
+        <h1 class="blog-title">{isEnglish ? "All posts" : "所有博客"}</h1>
         <div class="blog-actions">
             <a class="btn-tactile blog-action-btn search-link" href={isEnglish ? "/en/search" : "/search"}>
                 <span class="btn-text">{isEnglish ? "Search" : "搜索文章"}</span>

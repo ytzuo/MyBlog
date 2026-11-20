@@ -30,7 +30,7 @@ const languageHref =
     transition:animate="none"
 >
     <nav>
-        <h2>
+        <div class="site-brand">
             <a href={localizePath("/", locale)} class="site-logo">
                 <img
                     src="/ghost-cat-code.svg"
@@ -40,7 +40,7 @@ const languageHref =
                 />
                 {isEnglish ? SITE_TITLE_EN : SITE_TITLE}
             </a>
-        </h2>
+        </div>
         <div class="nav-right">
             <div class="internal-links">
                 <HeaderLink href={localizePath("/", locale)}>
@@ -389,13 +389,13 @@ const languageHref =
             transform 0.26s ease,
             box-shadow 0.2s ease;
     }
-    h2 {
+    .site-brand {
         margin: 0;
         font-size: 1em;
     }
 
-    h2 a,
-    h2 a.active {
+    .site-brand a,
+    .site-brand a.active {
         text-decoration: none;
     }
     .site-logo {
@@ -478,7 +478,7 @@ const languageHref =
         transition: transform 0.18s ease;
     }
     .site-logo,
-    h2 {
+    .site-brand {
         position: relative;
         z-index: 1;
     }
@@ -865,7 +865,7 @@ const languageHref =
             gap: 0.55rem;
         }
 
-        h2 {
+        .site-brand {
             display: flex;
             justify-content: center;
         }
