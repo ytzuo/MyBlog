@@ -257,9 +257,10 @@ b {
 }
 a {
     color: var(--accent);
+    transition: color 0.16s ease;
 }
 a:hover {
-    color: var(--accent);
+    color: var(--accent-dark);
 }
 .tag {
     appearance: none;

@@ -353,6 +353,26 @@ const hasToc = tocHeadings.length > 0;
         margin-inline: auto;
     }
 
+    .article-body :global(a) {
+        color: var(--accent);
+        text-decoration: underline;
+        text-decoration-color: color-mix(
+            in srgb,
+            var(--accent) 45%,
+            transparent
+        );
+        text-decoration-thickness: 1.5px;
+        text-underline-offset: 3px;
+        transition:
+            color 0.16s ease,
+            text-decoration-color 0.16s ease;
+    }
+
+    .article-body :global(a:hover) {
+        color: var(--accent-dark);
+        text-decoration-color: currentColor;
+    }
+
     .post-navigation {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -501,8 +521,12 @@ const hasToc = tocHeadings.length > 0;
         margin: 1.5rem 0;
         max-width: 100%;
         border-radius: 8px;
-        border: 1px solid var(--gray-light, #e5e7eb);
+        border: 1px solid rgba(var(--gray-light), 0.9);
         overflow: hidden;
+    }
+
+    :global(html[data-theme="dark"]) :global(.code-container) {
+        border-color: var(--surface-border);
     }
 
     /* 代码块顶部 header：语言标签 + 复制按钮 */
@@ -512,14 +536,19 @@ const hasToc = tocHeadings.length > 0;
         justify-content: space-between;
         gap: 0.5rem;
         padding: 0.35rem 0.75rem 0.35rem 1rem;
-        background: #1c1c1c;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        background: #232629;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         user-select: none;
+    }
+
+    :global(html[data-theme="dark"]) :global(.code-header) {
+        background: #1a221c;
     }
 
     :global(.code-lang) {
         font-family:
-            Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace;
+            ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+            "Liberation Mono", "Courier New", monospace;
         font-size: 0.72rem;
         font-weight: 600;
         color: rgba(120, 210, 160, 0.85);
@@ -546,7 +575,8 @@ const hasToc = tocHeadings.length > 0;
 
     .prose :global(code) {
         font-family:
-            Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace;
+            ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+            "Liberation Mono", "Courier New", monospace;
         font-size: 0.85em; /* 减小字体大小 */
         line-height: 1.5;
     }
@@ -561,17 +591,17 @@ const hasToc = tocHeadings.length > 0;
             radial-gradient(
                 circle,
                 rgba(18, 16, 16, 0) 0%,
-                rgba(0, 0, 0, 0.3) 100%
+                rgba(0, 0, 0, 0.22) 100%
             ),
             linear-gradient(
                 rgba(18, 16, 16, 0) 50%,
-                rgba(0, 0, 0, 0.25) 50%
+                rgba(0, 0, 0, 0.12) 50%
             ),
             linear-gradient(
                 90deg,
-                rgba(255, 0, 0, 0.06),
-                rgba(0, 255, 0, 0.02),
-                rgba(0, 0, 255, 0.06)
+                rgba(255, 0, 0, 0.03),
+                rgba(0, 255, 0, 0.015),
+                rgba(0, 0, 255, 0.03)
             ),
             #2c2c2c;
         background-size:
@@ -587,17 +617,17 @@ const hasToc = tocHeadings.length > 0;
             radial-gradient(
                 circle,
                 rgba(18, 16, 16, 0) 0%,
-                rgba(0, 0, 0, 0.36) 100%
+                rgba(0, 0, 0, 0.28) 100%
             ),
             linear-gradient(
                 rgba(18, 16, 16, 0) 50%,
-                rgba(0, 0, 0, 0.28) 50%
+                rgba(0, 0, 0, 0.16) 50%
             ),
             linear-gradient(
                 90deg,
-                rgba(255, 0, 0, 0.04),
-                rgba(0, 255, 0, 0.025),
-                rgba(0, 0, 255, 0.04)
+                rgba(255, 0, 0, 0.025),
+                rgba(0, 255, 0, 0.015),
+                rgba(0, 0, 255, 0.025)
             ),
             #212b23;
         background-size:
