@@ -29,10 +29,10 @@ const posts = await getVisiblePosts(locale);
     <div class="blog-header">
         <h2 class="blog-title">{isEnglish ? "All posts" : "所有博客"}</h2>
         <div class="blog-actions">
-            <a class="blog-action-btn search-link" href={isEnglish ? "/en/search" : "/search"}>
+            <a class="btn-tactile blog-action-btn search-link" href={isEnglish ? "/en/search" : "/search"}>
                 <span class="btn-text">{isEnglish ? "Search" : "搜索文章"}</span>
             </a>
-            <a class="blog-action-btn" href={isEnglish ? "/en/tags" : "/tags"}>
+            <a class="btn-tactile blog-action-btn" href={isEnglish ? "/en/tags" : "/tags"}>
                 <span class="btn-text">{isEnglish ? "All tags" : "全部标签"}</span>
             </a>
         </div>
@@ -70,58 +70,16 @@ const posts = await getVisiblePosts(locale);
         flex: 0 0 auto;
     }
     .blog-action-btn {
-        background: linear-gradient(
-            180deg,
-            rgba(251, 250, 247, 0.92),
-            rgba(236, 233, 227, 0.97)
-        );
-        border: 1px solid rgba(92, 88, 80, 0.16);
+        --tactile-depth: 6px;
         padding: clamp(0.4rem, 1.8vw, 0.5rem) clamp(0.85rem, 4vw, 1.5rem);
         border-radius: 20px;
-        cursor: pointer;
         font-size: clamp(0.82rem, 3.4vw, 1rem);
-        color: rgb(var(--black));
-        display: flex;
-        align-items: center;
         gap: clamp(0.25rem, 1.6vw, 0.5rem);
-        transition:
-            transform 0.14s ease,
-            box-shadow 0.14s ease,
-            background 0.14s ease;
         font-weight: bold;
         line-height: 1;
-        white-space: nowrap;
-        box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.9),
-            0 6px 0 #c8c1b7,
-            0 10px 18px rgba(62, 58, 52, 0.09);
-    }
-    .blog-action-btn {
-        text-decoration: none;
     }
     .search-link {
         border-radius: 18px;
-    }
-    .blog-action-btn:hover {
-        background: linear-gradient(
-            180deg,
-            rgba(255, 255, 255, 0.98),
-            rgba(241, 238, 232, 0.98)
-        );
-        border-color: rgba(92, 88, 80, 0.24);
-        transform: translateY(3px) scale(0.992);
-        box-shadow:
-            0 3px 0 #c8c1b7,
-            inset 0 3px 6px rgba(62, 58, 52, 0.07),
-            inset 0 1px 0 rgba(255, 255, 255, 0.96),
-            0 8px 14px rgba(62, 58, 52, 0.11);
-    }
-    .blog-action-btn:active {
-        transform: translateY(6px) scale(0.98);
-        box-shadow:
-            0 0 0 rgba(205, 191, 168, 0),
-            inset 0 6px 12px rgba(62, 58, 52, 0.16),
-            inset 0 1px 1px rgba(255, 255, 255, 0.3);
     }
     .section-title {
         font-size: 1.5rem;
@@ -172,18 +130,6 @@ const posts = await getVisiblePosts(locale);
             inset 0 1px 0 rgba(255, 255, 255, 0.05),
             0 10px 24px var(--surface-shadow);
     }
-    :global(html[data-theme="dark"]) .blog-action-btn {
-        background: linear-gradient(180deg, #343230 0%, #242220 100%);
-        border-color: var(--surface-border);
-        color: rgb(var(--black));
-        box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.06),
-            0 6px 0 #171514,
-            0 10px 18px rgba(0, 0, 0, 0.24);
-    }
-    :global(html[data-theme="dark"]) .blog-action-btn:hover {
-        background: linear-gradient(180deg, #3d3a36 0%, #292624 100%);
-    }
 
     @media (max-width: 560px) {
         .blog-header {
@@ -200,48 +146,12 @@ const posts = await getVisiblePosts(locale);
 
         .blog-action-btn,
         .search-link {
+            --tactile-depth: 5px;
             padding: 0.38rem 0.95rem;
             border-radius: 8px;
-            background: linear-gradient(180deg, #fbfaf7 0%, #ece9e3 100%);
             font-size: 0.9rem;
             font-weight: 700;
             line-height: 1.2;
-            box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.9),
-                0 5px 0 #c8c1b7,
-                0 9px 16px rgba(62, 58, 52, 0.12);
-        }
-
-        .blog-action-btn:hover {
-            background: linear-gradient(180deg, #ffffff 0%, #f0ede7 100%);
-            transform: translateY(2px);
-            box-shadow:
-                0 3px 0 #c8c1b7,
-                inset 0 1px 0 rgba(255, 255, 255, 0.92),
-                0 7px 12px rgba(62, 58, 52, 0.1);
-        }
-
-        .blog-action-btn:active {
-            transform: translateY(5px) scale(0.98);
-            box-shadow:
-                inset 0 3px 6px rgba(62, 58, 52, 0.14),
-                inset 0 1px 1px rgba(255, 255, 255, 0.28);
-        }
-
-        :global(html[data-theme="dark"]) .blog-action-btn {
-            background: linear-gradient(180deg, #343230 0%, #242220 100%);
-            box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.05),
-                0 5px 0 #171514,
-                0 9px 16px rgba(0, 0, 0, 0.26);
-        }
-
-        :global(html[data-theme="dark"]) .blog-action-btn:hover {
-            background: linear-gradient(180deg, #3d3a36 0%, #292624 100%);
-            box-shadow:
-                0 3px 0 #171514,
-                inset 0 1px 0 rgba(255, 255, 255, 0.06),
-                0 7px 12px rgba(0, 0, 0, 0.22);
         }
     }
 </style>

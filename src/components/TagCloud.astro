@@ -243,6 +243,7 @@ const extraButtonClass = hiddenTags.length === 0 ? "mobile-extra-only" : "";
 
         .tag-cloud :global(.tag),
         .tag-extra-inner :global(.tag) {
+            --tactile-depth: 4px;
             display: inline-flex;
             min-width: 0;
             max-width: 100%;
@@ -253,10 +254,6 @@ const extraButtonClass = hiddenTags.length === 0 ? "mobile-extra-only" : "";
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.9),
-                0 4px 0 #c8c1b7,
-                0 6px 12px rgba(62, 58, 52, 0.09);
         }
 
         .tag-cloud :global(.tag-label),
@@ -270,14 +267,6 @@ const extraButtonClass = hiddenTags.length === 0 ? "mobile-extra-only" : "";
             min-height: 2.25rem;
             padding: 0.45rem 0.75rem;
             font-size: 0.82rem;
-        }
-
-        :global(html[data-theme="dark"]) .tag-cloud :global(.tag),
-        :global(html[data-theme="dark"]) .tag-extra-inner :global(.tag) {
-            box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.06),
-                0 4px 0 #171514,
-                0 7px 12px rgba(0, 0, 0, 0.22);
         }
     }
 

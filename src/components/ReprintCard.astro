@@ -69,7 +69,7 @@ const isEnglish = locale === "en";
                 href={url}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="reprint-link-btn"
+                class="btn-tactile reprint-link-btn"
             >
                 {isEnglish ? "View original" : "访问原文"}
                 <span class="reprint-arrow" aria-hidden="true">↗</span>
@@ -226,50 +226,18 @@ const isEnglish = locale === "en";
         font-weight: 600;
     }
 
-    /* ── "访问原文" 3D 按钮，与 Tag 组件风格一致 ── */
+    /* ── "访问原文" 3D 按钮，复用全局 .btn-tactile ── */
     .reprint-link-btn {
-        display: inline-flex;
-        align-items: center;
         gap: 0.35rem;
-        background: linear-gradient(180deg, #fbfaf7 0%, #ece9e3 100%);
         padding: 0.38rem 1.1rem;
-        border-radius: 8px;
         font-size: 1rem;
         font-weight: 700;
-        border: 1px solid rgba(92, 88, 80, 0.16);
         color: var(--accent);
-        text-decoration: none;
-        white-space: nowrap;
         flex-shrink: 0;
-        box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.92),
-            0 5px 0 #c8c1b7,
-            0 8px 16px rgba(62, 58, 52, 0.09);
-        transition:
-            transform 0.12s ease,
-            box-shadow 0.12s ease,
-            background 0.12s ease;
-        transform: translateY(0);
     }
 
     .reprint-link-btn:hover {
-        background: linear-gradient(180deg, #ffffff 0%, #f0ede7 100%);
         color: var(--accent);
-        transform: translateY(3px) scale(0.993);
-        box-shadow:
-            0 2px 0 #c8c1b7,
-            inset 0 2px 5px rgba(62, 58, 52, 0.07),
-            inset 0 1px 0 rgba(255, 255, 255, 0.9),
-            0 5px 10px rgba(62, 58, 52, 0.1);
-    }
-
-    .reprint-link-btn:active {
-        transform: translateY(5px) scale(0.988);
-        background: linear-gradient(180deg, #e6e2dc 0%, #d8d2c8 100%);
-        box-shadow:
-            0 0 0 rgba(200, 193, 183, 0),
-            inset 0 5px 10px rgba(62, 58, 52, 0.16),
-            inset 0 1px 1px rgba(255, 255, 255, 0.25);
     }
 
     .reprint-arrow {
@@ -303,31 +271,15 @@ const isEnglish = locale === "en";
     }
 
     :global(html[data-theme="dark"]) .reprint-link-btn {
-        background: linear-gradient(180deg, #3b3127 0%, #2a231c 100%);
-        border-color: var(--surface-border);
+        --tactile-bg: linear-gradient(180deg, #3b3127 0%, #2a231c 100%);
+        --tactile-bg-hover: linear-gradient(180deg, #453929 0%, #352c22 100%);
+        --tactile-bg-active: linear-gradient(180deg, #241e18 0%, #1d1812 100%);
+        --tactile-ledge: #1a1510;
         color: var(--accent);
-        box-shadow:
-            inset 0 1px 0 rgba(255, 255, 255, 0.06),
-            0 5px 0 #1a1510,
-            0 8px 16px rgba(0, 0, 0, 0.28);
     }
 
     :global(html[data-theme="dark"]) .reprint-link-btn:hover {
-        background: linear-gradient(180deg, #453929 0%, #352c22 100%);
         color: var(--accent);
-        box-shadow:
-            0 2px 0 #1a1510,
-            inset 0 2px 5px rgba(0, 0, 0, 0.25),
-            inset 0 1px 0 rgba(255, 255, 255, 0.06),
-            0 5px 10px rgba(0, 0, 0, 0.3);
-    }
-
-    :global(html[data-theme="dark"]) .reprint-link-btn:active {
-        background: linear-gradient(180deg, #241e18 0%, #1d1812 100%);
-        box-shadow:
-            0 0 0 rgba(0, 0, 0, 0),
-            inset 0 5px 10px rgba(0, 0, 0, 0.4),
-            inset 0 1px 1px rgba(255, 255, 255, 0.04);
     }
 
     /* ── 移动端适配 ── */
