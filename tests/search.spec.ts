@@ -34,6 +34,37 @@ const ignored = true;
         );
     });
 
+    it("preserves hyphens and underscores inside words and identifiers", () => {
+        expect(stripMarkdown("UTF-8 view-transitions `snake_case` 用户_ID")).toBe(
+            "UTF-8 view-transitions snake_case 用户_ID",
+        );
+    });
+
+    it("removes Markdown markers around searchable text", () => {
+        const markdown = `## Heading
+- *bold* _italic_ ~~del~~
+---
+> _snake_case_ **view-transitions**`;
+
+        expect(stripMarkdown(markdown)).toBe(
+            "Heading bold italic del snake_case view-transitions",
+        );
+    });
+
+    it("removes tilde and backtick code blocks while keeping surrounding text", () => {
+        const markdown = `before
+~~~ts
+const ignored = true;
+~~~
+between
+\`\`\`
+ignored too
+\`\`\`
+after`;
+
+        expect(stripMarkdown(markdown)).toBe("before between after");
+    });
+
     it("compacts repeated whitespace", () => {
         expect(stripMarkdown("first\n\n\tsecond   third")).toBe(
             "first second third",

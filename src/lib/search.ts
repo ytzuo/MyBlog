@@ -21,13 +21,14 @@ export const stripMarkdown = (value: string): string =>
     compactWhitespace(
         value
             .replace(/^---[\s\S]*?---/, " ")
-            .replace(/```[\s\S]*?```/g, " ")
+            .replace(/(```|~~~)[\s\S]*?\1/g, " ")
             .replace(/`([^`]+)`/g, "$1")
             .replace(/!\[[^\]]*]\([^)]+\)/g, " ")
             .replace(/\[([^\]]+)]\([^)]+\)/g, "$1")
             .replace(/^#{1,6}\s+/gm, " ")
             .replace(/<[^>]+>/g, " ")
-            .replace(/[*_~>`#-]/g, " "),
+            .replace(/[*~>`#]/g, " ")
+            .replace(/(?<![\p{L}\p{N}])[-_]|[-_](?![\p{L}\p{N}])/gu, " "),
     );
 
 export const buildSearchIndexItem = (
