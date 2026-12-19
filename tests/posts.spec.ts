@@ -20,7 +20,7 @@ vi.mock("astro:content", () => ({
 import {
     assertUniquePostSlugs,
     assertValidTranslationPairs,
-    getPostNavigation,
+    buildPostPaths,
     getVisiblePosts,
     isVisiblePost,
 } from "../src/lib/posts";
@@ -124,7 +124,14 @@ describe("getVisiblePosts", () => {
     });
 });
 
-describe("getPostNavigation", () => {
+describe("buildPostPaths", () => {
+    const translate = (entry: BlogPost) => post({
+        lang: "en",
+        slug: "en-" + entry.data.slug,
+        translationKey: entry.data.translationKey,
+        pubDate: entry.data.pubDate,
+    });
+
     it("returns chronological neighbors without mutating the input", () => {
         const oldest = post({
             slug: "oldest",
@@ -140,11 +147,16 @@ describe("getPostNavigation", () => {
         });
         const posts = [newest, oldest, current];
 
-        expect(getPostNavigation(posts, current)).toEqual({
+        const all = [...posts, ...posts.map(translate)];
+        const paths = buildPostPaths(all, "zh");
+        expect(paths[0].props.previousPost).toBeUndefined();
+        expect(paths[2].props.nextPost).toBeUndefined();
+        expect(paths[1].props).toMatchObject({
+            post: current,
             previousPost: oldest,
             nextPost: newest,
         });
-        expect(posts).toEqual([newest, oldest, current]);
+        expect(all.slice(0, 3)).toEqual([newest, oldest, current]);
     });
 
     it("uses translation keys to order posts published on the same day", () => {
@@ -161,19 +173,38 @@ describe("getPostNavigation", () => {
             translationKey: "gamma",
         });
 
-        expect(getPostNavigation([gamma, alpha, beta], beta)).toEqual({
+        const posts = [gamma, alpha, beta];
+        const paths = buildPostPaths([...posts, ...posts.map(translate)], "zh");
+        expect(paths[1].props).toMatchObject({
+            post: beta,
             previousPost: alpha,
             nextPost: gamma,
         });
     });
 
-    it("returns no navigation for a post outside the collection", () => {
-        expect(
-            getPostNavigation(
-                [post({ slug: "known" })],
-                post({ slug: "missing" }),
-            ),
-        ).toEqual({});
+    it("excludes draft pairs from production paths and navigation", () => {
+        vi.stubEnv("DEV", false);
+        const published = post({ slug: "published" });
+        const paths = buildPostPaths([
+            published,
+            translate(published),
+            post({ slug: "hidden", draft: true }),
+            post({ slug: "hidden", lang: "en", draft: true }),
+        ], "zh");
+        expect(paths).toHaveLength(1);
+        expect(paths[0].props).toEqual({
+            post: published,
+            previousPost: undefined,
+            nextPost: undefined,
+            alternateUrl: "/en/blog/en-published/",
+        });
+    });
+
+    it("only generates paths for the requested language", () => {
+        const original = post({ slug: "known" });
+        const paths = buildPostPaths([original, translate(original)], "en");
+        expect(paths.map(({ params }) => params.slug)).toEqual(["en-known"]);
+        expect(paths[0].props.alternateUrl).toContain("/blog/known");
     });
 });
 

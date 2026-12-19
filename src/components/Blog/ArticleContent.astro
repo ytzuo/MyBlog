@@ -53,6 +53,10 @@ const hasToc = tocHeadings.length > 0;
             <div class="hero-image">
                 <Image
                     width={1020}
+                    widths={[160, 240, 384, 512, 768, 1020]}
+                    sizes={`calc(min(1280px, 100vw - 2rem) * ${heroImageScale})`}
+                    loading="eager"
+                    fetchpriority="high"
                     src={heroImage}
                     alt={heroImageAlt}
                     style={`width: ${heroImageScale * 100}%; height: auto;`}

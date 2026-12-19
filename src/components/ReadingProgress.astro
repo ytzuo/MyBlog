@@ -34,12 +34,13 @@ const {
   }
 
   .reading-progress {
-    width: 0%;
+    width: 100%;
+    transform: scaleX(0);
     height: var(--progress-height, 3px);
     background: linear-gradient(90deg,
       var(--progress-color, var(--accent, #705717)) 0%,
       var(--accent-dark, #4f440e) 100%);
-    transition: width 0.1s ease-out;
+    transition: transform 0.1s ease-out;
     box-shadow: 0 0 8px rgba(112, 87, 23, 0.3);
     transform-origin: left;
   }
@@ -101,146 +102,67 @@ const {
 </style>
 
 <script>
-  // 阅读进度提示器类
-  class ReadingProgress {
-    private progressBar: HTMLElement | null = null;
-    private progressText: HTMLElement | null = null;
-    private container: HTMLElement | null = null;
-    private isScrolling: boolean = false;
-    private readonly PROGRESS_BAR_ID: string = 'reading-progress-bar';
-    private readonly PROGRESS_TEXT_ID: string = 'reading-progress-text';
-    private listeners: AbortController | null = null;
+  let cleanup: (() => void) | undefined;
 
-    setup(): void {
-      this.destroy();
-      this.progressBar = document.getElementById(this.PROGRESS_BAR_ID);
-      this.progressText = document.getElementById(this.PROGRESS_TEXT_ID);
-      this.container = document.querySelector('.reading-progress-container');
-      
-      if (!this.progressBar) {
-        console.warn('Reading progress bar element not found');
-        return;
+  document.addEventListener('astro:page-load', () => {
+    cleanup?.();
+    const bar = document.getElementById('reading-progress-bar');
+    if (!bar) return;
+
+    const text = document.getElementById('reading-progress-text');
+    const container = bar.parentElement;
+    let range = 0;
+    let frame = 0;
+    let lastRatio = -1;
+    let lastPercent = -1;
+    let scrolled = false;
+
+    const update = () => {
+      frame = 0;
+      const top = window.scrollY;
+      if (scrolled !== (top > 50)) {
+        scrolled = top > 50;
+        container?.classList.toggle('scrolled', scrolled);
       }
 
-      this.updateProgress();
+      const ratio = range <= 0 ? 1 : Math.min(1, Math.max(0, top / range));
+      if (ratio === lastRatio) return;
+      lastRatio = ratio;
+      bar.style.transform = `scaleX(${ratio})`;
 
-      this.listeners = new AbortController();
-      const { signal } = this.listeners;
-      window.addEventListener('scroll', this.throttledUpdate.bind(this), {
-        passive: true,
-        signal,
-      });
-      window.addEventListener(
-        'resize',
-        this.debounce(this.updateProgress.bind(this), 100),
-        { signal },
-      );
-      window.addEventListener('load', () => this.updateProgress(), { signal });
-    }
-
-    destroy(): void {
-      this.listeners?.abort();
-      this.listeners = null;
-      this.progressBar = null;
-      this.progressText = null;
-      this.container = null;
-    }
-
-    private throttledUpdate(): void {
-      if (!this.isScrolling) {
-        this.isScrolling = true;
-        requestAnimationFrame(() => {
-          this.updateProgress();
-          this.isScrolling = false;
-        });
-      }
-    }
-
-    private updateProgress(): void {
-      try {
-        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-        const documentHeight = this.getDocumentHeight();
-        const windowHeight = window.innerHeight;
-        
-        // 显示/隐藏容器状态
-        if (this.container) {
-          if (scrollTop > 50) {
-            this.container.classList.add('scrolled');
-          } else {
-            this.container.classList.remove('scrolled');
-          }
+      const percent = Math.round(ratio * 100);
+      if (text && percent !== lastPercent) {
+        text.textContent = `${percent}%`;
+        if (lastPercent < 0 || (percent === 100) !== (lastPercent === 100)) {
+          text.dataset.complete = String(percent === 100);
         }
-
-        if (documentHeight <= windowHeight) {
-          this.setProgress(100);
-          return;
-        }
-
-        const scrollProgress = Math.min(
-          Math.max((scrollTop / (documentHeight - windowHeight)) * 100, 0),
-          100
-        );
-        
-        this.setProgress(scrollProgress);
-      } catch (error) {
-        console.error('Error calculating reading progress:', error);
+        lastPercent = percent;
       }
-    }
+    };
 
-    private getDocumentHeight(): number {
-      return Math.max(
-        document.body.scrollHeight,
-        document.body.offsetHeight,
-        document.documentElement.clientHeight,
-        document.documentElement.scrollHeight,
-        document.documentElement.offsetHeight
-      );
-    }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const measure = () => {
+      range = document.documentElement.scrollHeight - window.innerHeight;
+      schedule();
+    };
 
-    private setProgress(progress: number): void {
-      const roundedProgress = Math.round(progress);
-      
-      if (this.progressBar) {
-        this.progressBar.style.width = `${progress}%`;
-      }
-      
-      if (this.progressText) {
-        this.progressText.textContent = `${roundedProgress}%`;
-        this.progressText.dataset.complete = String(roundedProgress === 100);
-      }
-    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(document.body);
+    observer.observe(document.documentElement);
+    window.addEventListener('resize', measure);
+    window.addEventListener('scroll', schedule, { passive: true });
+    measure();
 
-    private debounce<T extends (...args: any[]) => any>(
-      func: T, 
-      wait: number
-    ): (...args: Parameters<T>) => void {
-      let timeout: number | null = null;
-      
-      return (...args: Parameters<T>): void => {
-        if (timeout) clearTimeout(timeout);
-        timeout = window.setTimeout(() => func(...args), wait);
-      };
-    }
-  }
+    cleanup = () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+      window.removeEventListener('scroll', schedule);
+      cancelAnimationFrame(frame);
+      cleanup = undefined;
+    };
+  });
 
-  let readingProgress: ReadingProgress | null = null;
-
-  const initReadingProgress = () => {
-    const progressBar = document.getElementById('reading-progress-bar');
-    if (!progressBar) {
-      readingProgress?.destroy();
-      readingProgress = null;
-      return;
-    }
-
-    try {
-      readingProgress ??= new ReadingProgress();
-      readingProgress.setup();
-    } catch (error) {
-      console.error('Failed to initialize reading progress:', error);
-    }
-  };
-
-  document.addEventListener('astro:page-load', initReadingProgress);
-  document.addEventListener('astro:before-swap', () => readingProgress?.destroy());
+  document.addEventListener('astro:before-swap', () => cleanup?.());
 </script>
