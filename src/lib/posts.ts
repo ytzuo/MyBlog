@@ -1,12 +1,7 @@
 import { getCollection, type CollectionEntry } from "astro:content";
-import type { Locale } from "./i18n";
+import { getPostUrl, type Locale } from "./i18n";
 
 type BlogPost = CollectionEntry<"blog">;
-
-export interface PostNavigation {
-    previousPost?: BlogPost;
-    nextPost?: BlogPost;
-}
 
 /**
  * Drafts remain previewable during local development, but are excluded from
@@ -30,15 +25,21 @@ export const getVisiblePosts = async (locale: Locale): Promise<BlogPost[]> =>
         );
 
 /**
- * Returns the posts immediately before and after the current post in
- * chronological order. translationKey keeps same-day ordering stable across
+ * Sort once per locale and attach neighboring posts and translation URLs
+ * to each path. translationKey keeps same-day ordering stable across
  * the Chinese and English collections.
  */
-export const getPostNavigation = (
-    posts: BlogPost[],
-    currentPost: BlogPost,
-): PostNavigation => {
-    const chronologicalPosts = [...posts].sort((a, b) => {
+export const buildPostPaths = (allPosts: BlogPost[], locale: Locale) => {
+    assertValidTranslationPairs(allPosts);
+    const visible = allPosts.filter(isVisiblePost);
+    const translations = new Map(
+        visible
+            .filter((post) => post.data.lang !== locale)
+            .map((post) => [post.data.translationKey, getPostUrl(post)]),
+    );
+    const posts = visible.filter((post) => post.data.lang === locale);
+    assertUniquePostSlugs(posts, locale === "zh" ? "Chinese" : "English");
+    posts.sort((a, b) => {
         const dateDifference =
             new Date(a.data.pubDate).valueOf() -
             new Date(b.data.pubDate).valueOf();
@@ -47,18 +48,16 @@ export const getPostNavigation = (
             a.data.translationKey.localeCompare(b.data.translationKey)
         );
     });
-    const currentIndex = chronologicalPosts.findIndex(
-        (post) =>
-            post.data.lang === currentPost.data.lang &&
-            post.data.slug === currentPost.data.slug,
-    );
-
-    if (currentIndex === -1) return {};
-
-    return {
-        previousPost: chronologicalPosts[currentIndex - 1],
-        nextPost: chronologicalPosts[currentIndex + 1],
-    };
+    return posts.map((post, index) => ({
+        params: { slug: post.data.slug },
+        props: {
+            post,
+            previousPost: posts[index - 1],
+            nextPost: posts[index + 1],
+            alternateUrl: translations.get(post.data.translationKey)
+                ?? (locale === "zh" ? "/en/blog/" : "/blog/"),
+        },
+    }));
 };
 
 export const assertUniquePostSlugs = (

@@ -20,4 +20,14 @@ export default defineConfig({
 	],
 	prefetch: true,
 	compressHTML: true,
+	// Keep recurring page scripts cacheable while preserving Vite defaults for other assets.
+	vite: {
+		build: {
+			assetsInlineLimit(path) {
+				if (/(Header|ReadingProgress|ArticleTocEnhancements|CodeBlockEnhancements)\.astro_.*\.js$/.test(path)) {
+					return false;
+				}
+			},
+		},
+	},
 });

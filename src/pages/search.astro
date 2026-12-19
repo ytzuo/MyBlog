@@ -63,21 +63,16 @@ const isEnglish = locale === "en";
 </BaseLayout>
 
 <script>
-    interface SearchIndexItem {
-        title: string;
-        description: string;
-        url: string;
-        pubDate: string;
-        tags: string[];
-        content: string;
-    }
+    import {
+        createSnippet,
+        getTerms,
+        preparePost,
+        rankPosts,
+        type PreparedPost,
+        type SearchIndexItem,
+    } from "../lib/search";
 
-    interface SearchResult extends SearchIndexItem {
-        score: number;
-        snippet: string;
-    }
-
-    let searchIndexPromise: Promise<SearchIndexItem[]> | null = null;
+    let searchIndexPromise: Promise<PreparedPost[]> | null = null;
     let loadedSearchIndexPath = "";
 
     const getSearchUi = () => {
@@ -114,8 +109,6 @@ const isEnglish = locale === "en";
         };
     };
 
-    const normalize = (value: string): string => value.toLocaleLowerCase();
-
     const escapeHtml = (value: string): string =>
         value
             .replace(/&/g, "&amp;")
@@ -127,7 +120,7 @@ const isEnglish = locale === "en";
     const escapeRegExp = (value: string): string =>
         value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-    const getSearchIndex = async (): Promise<SearchIndexItem[]> => {
+    const getSearchIndex = async (): Promise<PreparedPost[]> => {
         const { searchIndexPath } = getSearchUi();
         if (loadedSearchIndexPath !== searchIndexPath) {
             loadedSearchIndexPath = searchIndexPath;
@@ -139,51 +132,9 @@ const isEnglish = locale === "en";
                     throw new Error("Search index failed to load.");
                 }
                 return res.json() as Promise<SearchIndexItem[]>;
-            });
+            }).then((posts) => posts.map(preparePost));
         }
         return searchIndexPromise;
-    };
-
-    const getTerms = (query: string): string[] =>
-        normalize(query).split(/\s+/).filter(Boolean);
-
-    const scorePost = (post: SearchIndexItem, terms: string[]): number => {
-        const title = normalize(post.title);
-        const description = normalize(post.description);
-        const content = normalize(post.content);
-        const tags = post.tags.map(normalize);
-
-        let score = 0;
-        for (const term of terms) {
-            let termScore = 0;
-            if (title.includes(term)) termScore += 16;
-            if (description.includes(term)) termScore += 7;
-            if (content.includes(term)) termScore += 2;
-            if (tags.some((tag) => tag === term)) termScore += 14;
-            if (tags.some((tag) => tag.includes(term))) termScore += 8;
-            if (termScore === 0) return 0;
-            score += termScore;
-        }
-
-        return score;
-    };
-
-    const createSnippet = (
-        post: SearchIndexItem,
-        terms: string[],
-    ): string => {
-        const source = post.content || post.description;
-        const normalizedSource = normalize(source);
-        const firstMatch = terms
-            .map((term) => normalizedSource.indexOf(term))
-            .filter((index) => index >= 0)
-            .sort((a, b) => a - b)[0];
-        const start =
-            firstMatch === undefined ? 0 : Math.max(0, firstMatch - 56);
-        const end = Math.min(source.length, start + 150);
-        const prefix = start > 0 ? "..." : "";
-        const suffix = end < source.length ? "..." : "";
-        return `${prefix}${source.slice(start, end)}${suffix}`;
     };
 
     const highlight = (value: string, terms: string[]): string => {
@@ -214,7 +165,7 @@ const isEnglish = locale === "en";
     const renderResults = (
         resultsContainer: HTMLElement,
         status: HTMLElement,
-        results: SearchResult[],
+        results: PreparedPost[],
         query: string,
         terms: string[],
     ) => {
@@ -237,38 +188,60 @@ const isEnglish = locale === "en";
         }
 
         status.textContent = labels.resultCount(results.length);
-        resultsContainer.innerHTML = results
-            .map(
-                (result) => `
-                    <article class="search-result-card">
-                        <div class="result-card-header">
-                            <a class="result-title" href="${result.url}">
-                                ${highlight(result.title, terms)}
-                            </a>
-                            <time class="result-date" datetime="${escapeHtml(result.pubDate)}">
-                                ${formatDate(result.pubDate)}
-                            </time>
-                        </div>
-                        ${
-                            result.tags.length > 0
-                                ? `<div class="result-tags">${result.tags
-                                      .map(
-                                          (tag) =>
-                                              `<a class="tag result-tag" href="${labels.tagBasePath}/${encodeURIComponent(tag)}"><span class="tag-label">${escapeHtml(tag)}</span></a>`,
-                                      )
-                                      .join("")}</div>`
-                                : ""
-                        }
-                        <p class="result-description">
-                            ${highlight(result.description, terms)}
-                        </p>
-                        <p class="result-snippet">
-                            ${highlight(result.snippet, terms)}
-                        </p>
-                    </article>
-                `,
-            )
-            .join("");
+        resultsContainer.replaceChildren();
+        const batchSize = 8;
+        let offset = 0;
+        const more = document.createElement("button");
+        more.type = "button";
+        more.className = "tag";
+        more.textContent = labels.isEnglish ? "Load more" : "加载更多";
+        const appendBatch = () => {
+            const html = results
+                .slice(offset, offset + batchSize)
+                .map(
+                    (result) => `
+                        <article class="search-result-card">
+                            <div class="result-card-header">
+                                <a class="result-title" href="${result.url}">
+                                    ${highlight(result.title, terms)}
+                                </a>
+                                <time class="result-date" datetime="${escapeHtml(result.pubDate)}">
+                                    ${formatDate(result.pubDate)}
+                                </time>
+                            </div>
+                            ${
+                                result.tags.length > 0
+                                    ? `<div class="result-tags">${result.tags
+                                          .map(
+                                              (tag) =>
+                                                  `<a class="tag result-tag" href="${labels.tagBasePath}/${encodeURIComponent(tag)}"><span class="tag-label">${escapeHtml(tag)}</span></a>`,
+                                          )
+                                          .join("")}</div>`
+                                    : ""
+                            }
+                            <p class="result-description">
+                                ${highlight(result.description, terms)}
+                            </p>
+                            <p class="result-snippet">
+                                ${highlight(createSnippet(result, terms), terms)}
+                            </p>
+                        </article>
+                    `,
+                )
+                .join("");
+            more.insertAdjacentHTML("beforebegin", html);
+            offset += batchSize;
+            if (offset >= results.length) more.remove();
+        };
+        more.addEventListener("click", () => {
+            const firstNewIndex = offset;
+            appendBatch();
+            resultsContainer.children[firstNewIndex]
+                ?.querySelector<HTMLAnchorElement>(".result-title")
+                ?.focus({ preventScroll: true });
+        });
+        resultsContainer.append(more);
+        appendBatch();
     };
 
     const runSearch = async (
@@ -289,21 +262,8 @@ const isEnglish = locale === "en";
 
         try {
             const index = await getSearchIndex();
-            const results = index
-                .map((post) => ({
-                    ...post,
-                    score: scorePost(post, terms),
-                    snippet: createSnippet(post, terms),
-                }))
-                .filter((post) => post.score > 0)
-                .sort((a, b) => {
-                    if (b.score !== a.score) return b.score - a.score;
-                    return (
-                        new Date(b.pubDate).valueOf() -
-                        new Date(a.pubDate).valueOf()
-                    );
-                });
-
+            if (!input.isConnected || input.value.trim() !== query) return;
+            const results = rankPosts(index, terms);
             renderResults(resultsContainer, status, results, query, terms);
         } catch {
             status.textContent = labels.loadError;
@@ -339,6 +299,7 @@ const isEnglish = locale === "en";
 
         form.addEventListener("submit", (event) => {
             event.preventDefault();
+            window.clearTimeout(debounceTimer);
             const query = input.value.trim();
             const { searchBasePath } = getSearchUi();
             const nextUrl = query

@@ -39,6 +39,8 @@ const heroOrientation =
             >
                 <Image
                     width={440}
+                    widths={[140, 170, 220, 340, 440, 720]}
+                    sizes={`(max-width: 720px) 100vw, ${heroOrientation === "portrait" ? 140 : heroOrientation === "landscape" ? 220 : 170}px`}
                     src={heroImage}
                     alt={post.data.heroImageAlt ?? ""}
                 />

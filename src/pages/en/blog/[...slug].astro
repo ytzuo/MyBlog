@@ -1,49 +1,19 @@
 ---
-import { type CollectionEntry, getCollection, render } from "astro:content";
+import { getCollection, render } from "astro:content";
 import BlogPost from "../../../layouts/BlogPost.astro";
-import { getPostUrl, isEnglishPost } from "../../../lib/i18n";
-import {
-    assertUniquePostSlugs,
-    assertValidTranslationPairs,
-    getPostNavigation,
-    isVisiblePost,
-} from "../../../lib/posts";
+import { getPostUrl } from "../../../lib/i18n";
+import { buildPostPaths } from "../../../lib/posts";
 import { getReadingStats } from "../../../lib/readingStats";
 
 export async function getStaticPaths() {
-    const allPosts = await getCollection("blog");
-    assertValidTranslationPairs(allPosts);
-    const posts = allPosts.filter(
-        (post) => isVisiblePost(post) && isEnglishPost(post),
-    );
-    assertUniquePostSlugs(posts, "English");
-    return posts.map((post) => ({
-        params: { slug: post.data.slug },
-        props: post,
-    }));
+    return buildPostPaths(await getCollection("blog"), "en");
 }
 
-type Props = CollectionEntry<"blog">;
+type Props = ReturnType<typeof buildPostPaths>[number]["props"];
 
-const post = Astro.props;
+const { post, previousPost, nextPost, alternateUrl } = Astro.props;
 const { Content, headings } = await render(post);
 const readingStats = getReadingStats(post.body ?? "", "en");
-const allPosts = await getCollection("blog");
-const chineseTranslation = allPosts.find(
-    (candidate) =>
-        isVisiblePost(candidate) &&
-        !isEnglishPost(candidate) &&
-        candidate.data.translationKey === post.data.translationKey,
-);
-const { previousPost, nextPost } = getPostNavigation(
-    allPosts.filter(
-        (candidate) => isVisiblePost(candidate) && isEnglishPost(candidate),
-    ),
-    post,
-);
-const alternateUrl = chineseTranslation
-    ? getPostUrl(chineseTranslation)
-    : "/blog/";
 ---
 
 <BlogPost
