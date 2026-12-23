@@ -1,0 +1,90 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE_TITLE, SITE_TITLE_EN } from "../consts";
+import type { Locale } from "../lib/i18n";
+import release from "../mage-release.json";
+
+interface Props {
+    locale?: Locale;
+}
+
+const { locale = "zh" } = Astro.props;
+const en = locale === "en";
+const local = import.meta.env.MAGE_LOCAL === "1";
+const playable = !import.meta.env.DEV && (local || Boolean(release.tag && release.sha256));
+const description = en
+    ? "Choose a spell school, dodge waves of enemies and build your own combination of spells and relics."
+    : "从火焰、冰霜、闪电和潮汐中选一派，搭配强化与遗物，闯过四座魔法试验场。";
+const repo = "https://github.com/ytzuo/CrazyMage";
+---
+
+<BaseLayout
+    title={en ? `Games · ${SITE_TITLE_EN}` : `游戏 · ${SITE_TITLE}`}
+    description={description}
+    locale={locale}
+>
+    <section class="gallery">
+        <h1>{en ? "Games" : "游戏"}</h1>
+        <article class="mage">
+            <div class="details">
+                <span>{en ? "Action roguelite · Chinese" : "动作肉鸽 · 单人"}</span>
+                <h2>{en ? "Unstable Mage" : "失控法师"}</h2>
+                <p>{description}</p>
+                <div class="actions">
+                    {playable && (
+                        <a class="play" href="/games/mage/" data-astro-reload data-astro-prefetch="false">
+                            {en ? "Play in browser" : "在线游玩"} <span aria-hidden="true">↗</span>
+                        </a>
+                    )}
+                    {!local && release.tag && (
+                        <a href={`${repo}/releases/tag/${release.tag}`}>
+                            {en ? "Downloads & notes" : "下载与更新日志"}
+                        </a>
+                    )}
+                    <a href={repo}>GitHub</a>
+                </div>
+            </div>
+            {playable && (
+                <img
+                    src="/games/mage/cover.webp"
+                    alt={en ? "Arenas in Unstable Mage" : "失控法师的四座试验场"}
+                />
+            )}
+        </article>
+    </section>
+</BaseLayout>
+
+<style>
+    .gallery { max-width: 1060px; margin-inline: auto; }
+    @media (min-width: 920px) {
+        .details { display: grid; grid-template-columns: 1fr auto; column-gap: 1.5rem; }
+        .details .actions { grid-area: 1 / 2 / 4 / 3; margin: 0; align-self: center; justify-content: end; max-width: 16rem; }
+    }
+    h1 { font-size: clamp(1.65rem, 3vw, 2.2rem); margin: 0 0 1rem; }
+    .mage {
+        background: var(--paper-warm);
+        border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+        border-radius: 1.25rem;
+        overflow: hidden;
+        box-shadow: var(--box-shadow);
+    }
+    .mage img { display: block; width: 100%; height: auto; margin: 0; border-radius: 0; }
+    .details { padding: clamp(1rem, 2.5vw, 1.75rem); }
+    .details > span { font-size: .85rem; letter-spacing: .06em; opacity: .75; }
+    h2 { margin: .35rem 0 .75rem; font-size: clamp(1.6rem, 3vw, 2rem); }
+    p { font-size: 1rem; margin: 0; line-height: 1.8; max-width: 38em; }
+    .actions { display: flex; gap: 1.15rem; align-items: center; flex-wrap: wrap; margin-top: 1.5rem; }
+    .actions a { color: inherit; font-size: .92rem; text-underline-offset: .25em; }
+    .actions .play {
+        display: inline-flex;
+        gap: .5rem;
+        align-items: center;
+        color: #fff8df;
+        background: #224940;
+        border-radius: .65rem;
+        text-decoration: none;
+        padding: .65rem 1rem;
+        font-weight: 600;
+    }
+    .play:hover { background: #306354; }
+</style>

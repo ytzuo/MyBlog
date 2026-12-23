@@ -49,6 +49,9 @@ const languageHref =
                 <HeaderLink href={localizePath("/blog", locale)}>
                     {isEnglish ? "Blog" : "博文"}
                 </HeaderLink>
+                <HeaderLink href={localizePath("/games/", locale)}>
+                    {isEnglish ? "Games" : "游戏"}
+                </HeaderLink>
                 <HeaderLink href={localizePath("/about", locale)}>
                     {isEnglish ? "About" : "关于我"}
                 </HeaderLink>
@@ -793,7 +796,7 @@ const languageHref =
         border-color: var(--theme-control-border);
         color: rgb(var(--black));
     }
-    @media (max-width: 720px) {
+    @media (max-width: 900px) {
         header {
             top: 0;
             padding: 0;
@@ -858,7 +861,7 @@ const languageHref =
         }
     }
 
-    @media (max-width: 560px) {
+    @media (max-width: 680px) {
         nav {
             flex-direction: column;
             align-items: stretch;
@@ -873,5 +876,12 @@ const languageHref =
         .nav-right {
             justify-content: center;
         }
+    }
+    @media (max-width: 460px) {
+        nav { padding-inline: .35rem; }
+        .nav-right { flex-wrap: wrap; gap: .35rem; }
+        .internal-links { gap: 0; }
+        .internal-links a { padding-inline: .4rem; font-size: .82rem; }
+        .internal-links a::after { left: .4rem; right: .4rem; }
     }
 </style>

@@ -29,6 +29,11 @@ jobs:
       - name: Quality gate
         run: pnpm run quality
 
+      - name: Install pinned Mage Web release
+        env:
+          GH_TOKEN: ${{ secrets.MAGE_READ_TOKEN || github.token }}
+        run: python3 scripts/mage-web.py install
+
       - name: Deploy to server
         uses: appleboy/scp-action@v0.1.7
         with:
