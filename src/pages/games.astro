@@ -28,42 +28,47 @@ const repo = "https://github.com/ytzuo/CrazyMage";
     <section class="gallery">
         <h1>{en ? "Games" : "游戏"}</h1>
         <article class="mage">
+            {playable && (
+                <img
+                    src="/games/mage/cover.webp"
+                    width="1440"
+                    height="420"
+                    alt={en ? "Arenas in Unstable Mage" : "失控法师的四座试验场"}
+                />
+            )}
             <div class="details">
-                <span>{en ? "Action roguelite · Chinese" : "动作肉鸽 · 单人"}</span>
-                <h2>{en ? "Unstable Mage" : "失控法师"}</h2>
-                <p>{description}</p>
+                <div class="summary">
+                    <span>{en ? "Action roguelite · Chinese" : "动作肉鸽 · 单人"}</span>
+                    <h2>{en ? "Unstable Mage" : "失控法师"}</h2>
+                    <p>{description}</p>
+                </div>
                 <div class="actions">
                     {playable && (
                         <a class="play" href="/games/mage/" data-astro-reload data-astro-prefetch="false">
                             {en ? "Play in browser" : "在线游玩"} <span aria-hidden="true">↗</span>
                         </a>
                     )}
-                    {!local && release.tag && (
-                        <a href={`${repo}/releases/tag/${release.tag}`}>
-                            {en ? "Downloads & notes" : "下载与更新日志"}
-                        </a>
-                    )}
-                    <a href={repo}>GitHub</a>
+                    <div class="links">
+                        {!local && release.tag && (
+                            <a href={`${repo}/releases/tag/${release.tag}`}>
+                                {en ? "Releases" : "下载与更新"}
+                            </a>
+                        )}
+                        <a href={repo}>GitHub</a>
+                    </div>
                 </div>
             </div>
-            {playable && (
-                <img
-                    src="/games/mage/cover.webp"
-                    alt={en ? "Arenas in Unstable Mage" : "失控法师的四座试验场"}
-                />
-            )}
         </article>
     </section>
 </BaseLayout>
 
 <style>
     .gallery { max-width: 1060px; margin-inline: auto; }
-    @media (min-width: 920px) {
-        .details { display: grid; grid-template-columns: 1fr auto; column-gap: 1.5rem; }
-        .details .actions { grid-area: 1 / 2 / 4 / 3; margin: 0; align-self: center; justify-content: end; max-width: 16rem; }
-    }
     h1 { font-size: clamp(1.65rem, 3vw, 2.2rem); margin: 0 0 1rem; }
     .mage {
+        /* Keep the artwork and controls above the floating ghosts. */
+        position: relative;
+        z-index: 51;
         background: var(--paper-warm);
         border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
         border-radius: 1.25rem;
@@ -71,14 +76,26 @@ const repo = "https://github.com/ytzuo/CrazyMage";
         box-shadow: var(--box-shadow);
     }
     .mage img { display: block; width: 100%; height: auto; margin: 0; border-radius: 0; }
-    .details { padding: clamp(1rem, 2.5vw, 1.75rem); }
-    .details > span { font-size: .85rem; letter-spacing: .06em; opacity: .75; }
+    .details {
+        display: grid;
+        gap: 1.25rem 2rem;
+        align-items: center;
+        padding: clamp(1.15rem, 3vw, 2rem);
+    }
+    @media (min-width: 800px) {
+        .details { grid-template-columns: minmax(0, 1fr) auto; }
+    }
+    .summary > span { font-size: .85rem; letter-spacing: .06em; color: var(--accent); font-weight: 600; }
     h2 { margin: .35rem 0 .75rem; font-size: clamp(1.6rem, 3vw, 2rem); }
     p { font-size: 1rem; margin: 0; line-height: 1.8; max-width: 38em; }
-    .actions { display: flex; gap: 1.15rem; align-items: center; flex-wrap: wrap; margin-top: 1.5rem; }
+    .actions { display: grid; gap: .75rem; }
+    .links { display: flex; justify-content: center; align-items: center; gap: 1.25rem; }
+    .links a:hover { color: var(--accent-dark); }
     .actions a { color: inherit; font-size: .92rem; text-underline-offset: .25em; }
     .actions .play {
         display: inline-flex;
+        justify-content: center;
+        min-width: 10rem;
         gap: .5rem;
         align-items: center;
         color: var(--paper-warm);
