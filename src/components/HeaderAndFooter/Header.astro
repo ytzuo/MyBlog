@@ -464,6 +464,10 @@ const languageHref =
         z-index: 1;
     }
     .internal-links a {
+        /* 为加粗后的 Games 预留空间，切换页面时保持各项等宽。 */
+        box-sizing: content-box;
+        min-inline-size: 3.4em;
+        text-align: center;
         padding: 0.58rem 0.82rem;
         border-radius: 6px;
     }
